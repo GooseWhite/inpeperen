@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inpeperen - Het Sneeuwballengevecht</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #87CEEB 0%, #B0E0E6 50%, #FFFFFF 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        /* Snowy ground */
+        .ground {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 150px;
+            background: linear-gradient(180deg, #f0f8ff 0%, #ffffff 100%);
+            border-top: 3px solid #e0e8f0;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 1rem;
+            text-align: center;
+            z-index: 100;
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 2rem;
+            text-shadow: 2px 2px 0 white;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+            color: #34495e;
+        }
+
+        .stat {
+            background: rgba(255,255,255,0.9);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Target character */
+        .target-area {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .character {
+            position: relative;
+            width: 120px;
+            height: 200px;
+            transition: transform 0.1s ease;
+        }
+
+        .character.hit {
+            animation: characterHit 0.5s ease;
+        }
+
+        @keyframes characterHit {
+            0%, 100% { transform: rotate(0); }
+            25% { transform: rotate(-10deg) translateX(-10px); }
+            75% { transform: rotate(10deg) translateX(10px); }
+        }
+
+        /* Head */
+        .head {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: #ffdb58;
+            border-radius: 50%;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .eye {
+            position: absolute;
+            width: 15px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 25px;
+        }
+
+        .eye::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #333;
+            border-radius: 50%;
+            top: 6px;
+            left: 4px;
+        }
+
+        .eye.left { left: 15px; }
+        .eye.right { right: 15px; }
+
+        .mouth {
+            position: absolute;
+            width: 30px;
+            height: 15px;
+            border: 3px solid #333;
+            border-color: transparent transparent #333 transparent;
+            border-radius: 0 0 50px 50px;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: all 0.3s ease;
+        }
+
+        .character.hit .mouth {
+            width: 20px;
+            height: 20px;
+            background: #333;
+            border: none;
+            border-radius: 50%;
+        }
+
+        /* Snow on face */
+        .face-snow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center,
+                rgba(255,255,255,0.9) 0%,
+                rgba(255,255,255,0.5) 50%,
+                transparent 70%);
+            opacity: 0;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* Body */
+        .body {
+            position: absolute;
+            width: 70px;
+            height: 90px;
+            background: #3498db;
+            border-radius: 20px 20px 10px 10px;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Arms */
+        .arm {
+            position: absolute;
+            width: 20px;
+            height: 60px;
+            background: #3498db;
+            border-radius: 10px;
+            top: 80px;
+        }
+
+        .arm.left {
+            left: 5px;
+            transform: rotate(20deg);
+        }
+
+        .arm.right {
+            right: 5px;
+            transform: rotate(-20deg);
+        }
+
+        /* Legs */
+        .leg {
+            position: absolute;
+            width: 25px;
+            height: 50px;
+            background: #2c3e50;
+            border-radius: 5px;
+            bottom: 0;
+        }
+
+        .leg.left { left: 30px; }
+        .leg.right { right: 30px; }
+
+        /* Snowball */
+        .snowball {
+            position: fixed;
+            width: 30px;
+            height: 30px;
+            background: radial-gradient(circle at 30% 30%, #ffffff 0%, #e8e8e8 100%);
+            border-radius: 50%;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Splat effect */
+        .splat {
+            position: fixed;
+            width: 60px;
+            height: 60px;
+            pointer-events: none;
+            z-index: 49;
+        }
+
+        .splat-particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+            animation: splatAnim 0.5s ease-out forwards;
+        }
+
+        @keyframes splatAnim {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Inpeper button */
+        .inpeper-btn {
+            position: fixed;
+            bottom: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 1rem 2.5rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(180deg, #e74c3c 0%, #c0392b 100%);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .inpeper-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.05); }
+        }
+
+        .inpeper-btn:hover {
+            background: linear-gradient(180deg, #ff5c4d 0%, #e74c3c 100%);
+        }
+
+        /* Inpeper animation overlay */
+        .inpeper-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,255,255,0);
+            pointer-events: none;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s ease;
+        }
+
+        .inpeper-overlay.active {
+            background: rgba(255,255,255,0.8);
+        }
+
+        .inpeper-text {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #2c3e50;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.5s ease;
+        }
+
+        .inpeper-overlay.active .inpeper-text {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Hit counter dots */
+        .hit-dots {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .hit-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            border: 2px solid #3498db;
+            transition: all 0.3s ease;
+        }
+
+        .hit-dot.filled {
+            background: #e74c3c;
+            border-color: #c0392b;
+            transform: scale(1.1);
+        }
+
+        /* Instructions */
+        .instructions {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        /* Falling snow */
+        .snowflake {
+            position: fixed;
+            color: white;
+            font-size: 1.2rem;
+            opacity: 0.7;
+            pointer-events: none;
+            animation: fall linear infinite;
+            text-shadow: 0 0 5px rgba(255,255,255,0.8);
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); }
+            100% { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        /* Victory screen */
+        .victory {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(46, 204, 113, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 300;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .victory.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .victory h2 {
+            font-size: 3rem;
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .victory p {
+            font-size: 1.5rem;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 2rem;
+        }
+
+        .restart-btn {
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            background: white;
+            color: #27ae60;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 5px;
+            right: 10px;
+            color: rgba(0,0,0,0.3);
+            font-size: 0.8rem;
+        }
+
+        .footer a {
+            color: rgba(0,0,0,0.4);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>SNEEUWBALLENGEVECHT</h1>
+        <div class="stats">
+            <div class="stat">
+                Raak: <span id="hitCount">0</span>
+            </div>
+            <div class="stat">
+                <div class="hit-dots">
+                    <span>Tot inpeperen:</span>
+                    <div class="hit-dot" id="dot1"></div>
+                    <div class="hit-dot" id="dot2"></div>
+                    <div class="hit-dot" id="dot3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="ground"></div>
+
+    <div class="target-area">
+        <div class="character" id="character">
+            <div class="head" id="head">
+                <div class="eye left"></div>
+                <div class="eye right"></div>
+                <div class="mouth"></div>
+                <div class="face-snow" id="faceSnow"></div>
+            </div>
+            <div class="body"></div>
+            <div class="arm left"></div>
+            <div class="arm right"></div>
+            <div class="leg left"></div>
+            <div class="leg right"></div>
+        </div>
+    </div>
+
+    <button class="inpeper-btn" id="inpeperBtn">INPEPEREN</button>
+
+    <div class="inpeper-overlay" id="inpeperOverlay">
+        <div class="inpeper-text">INGEPEPERD</div>
+    </div>
+
+    <div class="victory" id="victory">
+        <h2>INGEPEPERD</h2>
+        <p>Je hebt hem flink te pakken gehad</p>
+        <button class="restart-btn" id="restartBtn">Nog een keer</button>
+    </div>
+
+    <p class="instructions">Klik om sneeuwballen te gooien - raak 3x om te kunnen inpeperen</p>
+
+    <p class="footer"><a href="https://stapjeslimmer.nl" target="_blank">Stapje Slimmer</a></p>
+
+    <script>
+        let hits = 0;
+        let canInpeper = false;
+        let isAnimating = false;
+
+        const character = document.getElementById('character');
+        const head = document.getElementById('head');
+        const faceSnow = document.getElementById('faceSnow');
+        const inpeperBtn = document.getElementById('inpeperBtn');
+        const inpeperOverlay = document.getElementById('inpeperOverlay');
+        const victory = document.getElementById('victory');
+        const hitCountEl = document.getElementById('hitCount');
+        const dots = [
+            document.getElementById('dot1'),
+            document.getElementById('dot2'),
+            document.getElementById('dot3')
+        ];
+
+        // Create background snowflakes
+        function createSnowflakes() {
+            const snowflakes = ['❄', '❅', '❆'];
+            for (let i = 0; i < 25; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.textContent = snowflakes[Math.floor(Math.random() * snowflakes.length)];
+                flake.style.left = Math.random() * 100 + 'vw';
+                flake.style.animationDuration = (Math.random() * 5 + 8) + 's';
+                flake.style.animationDelay = (Math.random() * 10) + 's';
+                flake.style.fontSize = (Math.random() * 0.8 + 0.6) + 'rem';
+                document.body.appendChild(flake);
+            }
+        }
+        createSnowflakes();
+
+        // Throw snowball on click
+        document.body.addEventListener('click', (e) => {
+            if (isAnimating || canInpeper) return;
+            if (e.target.closest('.inpeper-btn') || e.target.closest('.restart-btn')) return;
+
+            const startX = e.clientX;
+            const startY = e.clientY;
+
+            // Create snowball
+            const ball = document.createElement('div');
+            ball.className = 'snowball';
+            ball.style.left = startX - 15 + 'px';
+            ball.style.top = startY - 15 + 'px';
+            document.body.appendChild(ball);
+
+            // Get head position
+            const headRect = head.getBoundingClientRect();
+            const headCenterX = headRect.left + headRect.width / 2;
+            const headCenterY = headRect.top + headRect.height / 2;
+
+            // Animate snowball to head
+            const duration = 400;
+            const startTime = performance.now();
+
+            function animateBall(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                // Easing
+                const easeProgress = 1 - Math.pow(1 - progress, 3);
+
+                const currentX = startX + (headCenterX - startX) * easeProgress;
+                const currentY = startY + (headCenterY - startY) * easeProgress - Math.sin(progress * Math.PI) * 50;
+
+                ball.style.left = currentX - 15 + 'px';
+                ball.style.top = currentY - 15 + 'px';
+
+                if (progress < 1) {
+                    requestAnimationFrame(animateBall);
+                } else {
+                    ball.remove();
+                    checkHit(headCenterX, headCenterY);
+                }
+            }
+
+            requestAnimationFrame(animateBall);
+        });
+
+        function checkHit(x, y) {
+            // Create splat
+            createSplat(x, y);
+
+            // Register hit
+            hits++;
+            hitCountEl.textContent = hits;
+
+            // Update dots
+            const dotsToFill = Math.min(hits, 3);
+            for (let i = 0; i < dotsToFill; i++) {
+                dots[i].classList.add('filled');
+            }
+
+            // Character reaction
+            character.classList.add('hit');
+            setTimeout(() => character.classList.remove('hit'), 500);
+
+            // Check if can inpeper
+            if (hits >= 3 && !canInpeper) {
+                canInpeper = true;
+                inpeperBtn.classList.add('visible');
+            }
+        }
+
+        function createSplat(x, y) {
+            const splat = document.createElement('div');
+            splat.className = 'splat';
+            splat.style.left = x - 30 + 'px';
+            splat.style.top = y - 30 + 'px';
+
+            for (let i = 0; i < 8; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'splat-particle';
+                const angle = (i / 8) * Math.PI * 2;
+                const distance = 20 + Math.random() * 20;
+                particle.style.setProperty('--tx', Math.cos(angle) * distance + 'px');
+                particle.style.setProperty('--ty', Math.sin(angle) * distance + 'px');
+                particle.style.left = '25px';
+                particle.style.top = '25px';
+                splat.appendChild(particle);
+            }
+
+            document.body.appendChild(splat);
+            setTimeout(() => splat.remove(), 500);
+        }
+
+        // Inpeperen action
+        inpeperBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!canInpeper || isAnimating) return;
+
+            isAnimating = true;
+            inpeperBtn.classList.remove('visible');
+
+            // Show overlay
+            inpeperOverlay.classList.add('active');
+
+            // Animate face snow
+            faceSnow.style.transition = 'opacity 0.5s ease';
+            faceSnow.style.opacity = '1';
+
+            // Shake character
+            character.style.animation = 'characterHit 0.3s ease infinite';
+
+            setTimeout(() => {
+                inpeperOverlay.classList.remove('active');
+                character.style.animation = '';
+                victory.classList.add('show');
+            }, 2000);
+        });
+
+        // Restart
+        document.getElementById('restartBtn').addEventListener('click', () => {
+            hits = 0;
+            canInpeper = false;
+            isAnimating = false;
+            hitCountEl.textContent = '0';
+            dots.forEach(d => d.classList.remove('filled'));
+            faceSnow.style.opacity = '0';
+            victory.classList.remove('show');
+        });
+    </script>
+</body>
+</html>
